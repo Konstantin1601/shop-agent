@@ -1,0 +1,19 @@
+# база данных (пересоздаётся из shop.sql)
+data/shop.db
+data/traces.db
+
+# трейсы
+traces/
+
+# кеш Python
+__pycache__/
+*.pyc
+
+# окружение
+shop_agent/
+venv/
+.env
+
+# служебное Windows/macOS
+.DS_Store
+Thumbs.db
