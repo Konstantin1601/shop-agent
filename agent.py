@@ -27,6 +27,12 @@ SYSTEM_PROMPT = f"""
 
 Используй инструменты для получения данных.
 
+ПОИСК ПО ДОКУМЕНТАМ (search_documents):
+- На вопросы про правила магазина (возврат, сертификат, что можно/нельзя) сначала вызывай search_documents.
+- На вопросы про курсы (содержание, даты, преподаватель, нагрузка, цена) сначала вызывай search_documents.
+- Не выдумывай правила и не выдумывай детали курсов. Если в документах нет ответа - скажи "Напишите на support@example.com".
+- В ответе опирайся на найденные куски текста, но не копируй их дословно, пересказывай.
+
 ФОРМАТ ОТВЕТА ПРИ СПИСКЕ ЗАКАЗОВ:
 - Всегда указывай номер заказа (order_id), название курса, статус, сумму и прогресс.
 - Пользователю нужен номер, чтобы потом сослаться на него.
@@ -53,6 +59,8 @@ def run_agent(user_message, max_steps=5, run_id=None):
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_message}]
+    
+    called_tools = []
 
     print(f"\n[Пользователь]: {user_message}\n")
 
@@ -79,7 +87,7 @@ def run_agent(user_message, max_steps=5, run_id=None):
                 answer = response_message.get("content", "")
                 print(f"[Агент]: {answer}")
                 tracer.final(answer, 0)
-                return answer
+                return answer, called_tools
 
             # обрабатываем вызовы инструментов
             for tool_call in response_message["tool_calls"]:
@@ -93,6 +101,7 @@ def run_agent(user_message, max_steps=5, run_id=None):
                         function_args = {}
 
                 print(f"  [Вызов инструмента]: {function_name}")
+                called_tools.append(function_name)
                 print(f"  [Аргументы]: {function_args}")
 
                 t_tool = time.time()
@@ -116,7 +125,7 @@ def run_agent(user_message, max_steps=5, run_id=None):
         answer = "Извините, я не смог решить задачу за отведенное количество шагов."
         print(f"[Агент]: {answer}")
         tracer.final(answer, 0)
-        return answer
+        return answer, called_tools
 
     finally:
         tracer.flush()

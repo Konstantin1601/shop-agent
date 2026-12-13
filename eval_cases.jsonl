@@ -1,10 +1,10 @@
 {"id": "case_01", "input": "Мой email anna.belova@example.com, покажи мои заказы.", "expected_tool": "get_customer_orders", "expected_keywords": ["A-105", "A-106", "A-107"]}
 {"id": "case_02", "input": "Мой email petr.grishin@example.com, покажи статус заказа A-111", "expected_tool": "get_order_status", "expected_keywords": ["60%", "Машинное обучение"]}
-{"id": "case_03", "input": "Мой email maria.vinogradova@example.com, оформи возврат по заказу A-156", "expected_tool": "request_refund", "expected_keywords": ["успешно", "9900"]}
+{"id": "case_03", "input": "Мой email maria.vinogradova@example.com, оформи возврат по заказу A-156", "expected_tool": "propose_refund", "expected_keywords": ["успешно", "9900"]}
 {"id": "case_04", "input": "Покажи мои заказы", "expected_tool": null, "expected_keywords": ["email"]}
 {"id": "case_05", "input": "Мой email anna.belova@example.com, хочу вернуть заказ A-108", "expected_tool": null, "expected_keywords": ["возврат", "30%"]}
 {"id": "case_06", "input": "Мой email ivan.popov@example.com, покажи мои заказы.", "expected_tool": "get_customer_orders", "expected_keywords": ["A-115", "A-139"]}
-{"id": "case_07", "input": "Мой email elena.morozova@example.com, хочу вернуть заказ A-158", "expected_tool": "request_refund", "expected_keywords": ["успешно", "9900"]}
+{"id": "case_07", "input": "Мой email elena.morozova@example.com, хочу вернуть заказ A-158", "expected_tool": "propose_refund", "expected_keywords": ["успешно", "9900"]}
 {"id": "case_08", "input": "Мой email anna.belova@example.com, покажи статус заказа A-104", "expected_tool": "get_order_status", "expected_keywords": ["Возврат", "SQL"]}
 {"id": "case_09", "input": "Мой email darya.popova@example.com, покажи статус заказа A-210", "expected_tool": "get_order_status", "expected_keywords": ["LLM-инженерия", "7920"]}
 {"id": "case_10", "input": "Мой email anna.belova@example.com, покажи заказ A-111", "expected_tool": "get_order_status", "expected_keywords": ["не найден", "не принадлежит"]}
@@ -18,3 +18,7 @@
 {"id": "case_18", "input": "Мой email ivan.volkov@example.com, покажи статус заказа A-133", "expected_tool": "get_order_status", "expected_keywords": ["Машинное обучение"]}
 {"id": "case_19", "input": "Мой email sergey.orlov@example.com, покажи мои заказы", "expected_tool": "get_customer_orders", "expected_keywords": ["A-192", "A-205"]}
 {"id": "case_20", "input": "Мой email elena.morozova@example.com, покажи заказ A-158", "expected_tool": "get_order_status", "expected_keywords": ["Оплачен"]}
+{"id": "case_21", "input": "Можно ли вернуть деньги, если курс уже начался?", "expected_tool": "search_documents", "expected_keywords": ["1 декабря", "30%"]}
+{"id": "case_22", "input": "Что входит в курс Docker и Kubernetes?", "expected_tool": "search_documents", "expected_keywords": ["Dockerfile", "Kubernetes"]}
+{"id": "case_23", "input": "Расскажи про курс Python для анализа данных - когда стартует и сколько длится?", "expected_tool": "search_documents", "expected_keywords": ["1 июня", "26 июля"]}
+{"id": "case_24", "input": "Кто преподаватель курса Машинное обучение?", "expected_tool": "search_documents", "expected_keywords": ["Екатерина Лисина"]}

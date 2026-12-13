@@ -28,6 +28,13 @@ def check_success(response_text, expected_keywords):
             
     return False
 
+def check_tool(expected_tool, called_tools):
+    # если инструмент не задан - не проверяем
+    if not expected_tool:
+        return True
+    # если задан - должен быть среди вызванных
+    return expected_tool in called_tools
+
 def main():
     # сбрасываем базу
     db_path = 'data/shop.db'
@@ -69,17 +76,23 @@ def main():
             start_time = time.time()
             
             # запускаем агента, передаем run_id
-            response = run_agent(user_input, run_id=f"{case_id}_run{run+1}") 
+            response, called_tools = run_agent(user_input, run_id=f"{case_id}_run{run+1}") 
             
             duration = time.time() - start_time
             
-            if check_success(response, expected_keywords):
+            ok_keywords = check_success(response, expected_keywords)
+            ok_tool = check_tool(case.get("expected_tool"), called_tools)
+
+            if ok_keywords and ok_tool:
                 successful_runs += 1
                 case_successes += 1
                 print(f"  [Прогон {run+1}] Успех ({duration:.1f} сек)")
             else:
                 print(f"  [Прогон {run+1}] Ошибка ({duration:.1f} сек)")
-                print(f"      Ответ: {response[:100]}...")
+                if not ok_tool:
+                    print(f"      Ожидали инструмент: {case.get('expected_tool')}, вызваны: {called_tools}")
+                if not ok_keywords:
+                    print(f"      Ответ: {response[:100]}...")
 
         results.append({
             "id": case_id,

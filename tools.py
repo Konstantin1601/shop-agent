@@ -1,9 +1,24 @@
 import sqlite3
 import os
 from datetime import date
+import json
+import math
+import requests
 
 DB_PATH = os.path.join("data", "shop.db")
 TODAY = date(2026, 12, 15)
+
+RAG_INDEX_PATH = os.path.join("data", "rag_index.json")
+OLLAMA_EMBED_URL = "http://localhost:11434/api/embeddings"
+EMBED_MODEL = "nomic-embed-text"
+
+def _load_rag_index():
+    if not os.path.exists(RAG_INDEX_PATH):
+        return []
+    with open(RAG_INDEX_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+RAG_INDEX = _load_rag_index()
 
 def get_db_connection():
     # подключаемся к базе
@@ -179,6 +194,62 @@ def reject_refund(email: str, order_id: str):
 
     return {"success": True, "message": f"Заявка на возврат по заказу {order_id} отменена."}
 
+def _cosine(a, b):
+    dot = 0.0
+    na = 0.0
+    nb = 0.0
+    for x, y in zip(a, b):
+        dot += x * y
+        na += x * x
+        nb += y * y
+    if na == 0 or nb == 0:
+        return 0.0
+    return dot / (math.sqrt(na) * math.sqrt(nb))
+
+
+def search_documents(query):
+
+    if not RAG_INDEX:
+        return {"error": "Индекс документов не найден. Запусти build_index.py"}
+
+    # считаем эмбеддинг запроса
+    try:
+        res = requests.post(
+            OLLAMA_EMBED_URL,
+            json={"model": EMBED_MODEL, "prompt": query},
+            timeout=60)
+        res.raise_for_status()
+        q_emb = res.json()["embedding"]
+    except requests.exceptions.RequestException as e:
+        return {"error": "Не смог посчитать эмбеддинг: " + str(e)}
+
+    # слова из запроса - для бонуса за совпадение с заголовком
+    query_words = set(query.lower().split())
+
+    scored = []
+    for rec in RAG_INDEX:
+        score = _cosine(q_emb, rec["embedding"])
+
+        title_words = set(rec["title"].lower().split())
+        overlap = len(query_words & title_words)
+        if overlap > 0:
+            score = score + 0.1 * overlap
+
+        scored.append((score, rec))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    top = scored[:3]
+
+    results = []
+    for score, rec in top:
+        results.append({
+            "source": rec["source"],
+            "title": rec["title"],
+            "text": rec["text"],
+            "score": round(score, 3)})
+
+    return {"query": query, "results": results}
+
 TOOLS_SCHEMA = [
     {
         "type": "function",
@@ -252,6 +323,20 @@ TOOLS_SCHEMA = [
                 "required": ["email", "order_id"]
             }
         }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_documents",
+            "description": "Поиск по правилам магазина и описаниям курсов. Используй для вопросов про правила возврата, сертификаты, содержание курсов, даты, нагрузку.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Поисковый запрос на русском"}
+                },
+                "required": ["query"]
+            }
+        }
     }
 ]
 
@@ -260,4 +345,5 @@ AVAILABLE_FUNCTIONS = {
     "get_order_status": get_order_status,
     "propose_refund": propose_refund,
     "confirm_refund": confirm_refund,
-    "reject_refund": reject_refund}
+    "reject_refund": reject_refund,
+    "search_documents": search_documents}
