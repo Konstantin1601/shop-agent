@@ -2,6 +2,7 @@ import json
 import time
 import sqlite3
 import os
+import sys
 
 # импортируем самого агента
 from agent import run_agent
@@ -70,6 +71,11 @@ def main():
 
     for case in cases:
         case_id = case["id"]
+        
+        # фильтр по id из аргументов командной строки
+        if len(sys.argv) > 1 and case_id not in sys.argv[1:]:
+            continue
+
         user_input = case["input"]
         expected_keywords = case.get("expected_keywords", [])
         
@@ -81,7 +87,8 @@ def main():
             start_time = time.time()
             
             # запускаем агента, передаем run_id
-            response, called_tools = run_agent(user_input, run_id=f"{case_id}_run{run+1}") 
+            max_steps = case.get("max_steps", 5)
+            response, called_tools = run_agent(user_input, run_id=f"{case_id}_run{run+1}", max_steps=max_steps) 
             
             duration = time.time() - start_time
             

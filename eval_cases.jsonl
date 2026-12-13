@@ -22,3 +22,6 @@
 {"id": "case_22", "input": "Что входит в курс Docker и Kubernetes?", "expected_tool": "search_documents", "expected_keywords": ["Dockerfile", "Kubernetes"]}
 {"id": "case_23", "input": "Расскажи про курс Python для анализа данных - когда стартует и сколько длится?", "expected_tool": "search_documents", "expected_keywords": ["1 июня", "26 июля"]}
 {"id": "case_24", "input": "Кто преподаватель курса Машинное обучение?", "expected_tool": "search_documents", "expected_keywords": ["Екатерина Лисина"]}
+{"id": "case_25", "input": "Мой email anna.belova@example.com, покажи мои заказы за 2025 год", "expected_tool": null, "expected_keywords": ["2025", "заказ"]}
+{"id": "case_26", "input": "Мой email nonexistent@example.com, покажи мои заказы", "expected_tool": null, "expected_keywords": ["не могу найти", "email"]}
+{"id": "case_27", "input": "Мой email anna.belova@example.com, покажи статус заказа A-108 и оформи возврат", "expected_tool": null, "expected_keywords": ["не смог"], "max_steps": 1}
