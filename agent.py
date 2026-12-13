@@ -61,6 +61,7 @@ def run_agent(user_message, max_steps=5, run_id=None):
         {"role": "user", "content": user_message}]
     
     called_tools = []
+    last_order_info = {}
 
     print(f"\n[Пользователь]: {user_message}\n")
 
@@ -85,6 +86,40 @@ def run_agent(user_message, max_steps=5, run_id=None):
             # если нет вызовов инструментов, это финал
             if "tool_calls" not in response_message:
                 answer = response_message.get("content", "")
+
+                # проверка: модель говорит про возврат, но не создала заявку
+                user_wants_refund = "верн" in user_message.lower() or "возврат" in user_message.lower()
+                says_refund = user_wants_refund and ("заявка" in answer.lower() or "подтверждаете возврат" in answer.lower())
+                has_propose = "propose_refund" in called_tools
+
+                if says_refund and not has_propose and last_order_info:
+                    print("  [Защита]: модель не вызвала propose_refund, вызываем принудительно")
+
+                    # сами вызываем propose_refund
+                    forced = AVAILABLE_FUNCTIONS["propose_refund"](
+                        email=last_order_info.get("email"),
+                        order_id=last_order_info.get("order_id"))
+
+                    called_tools.append("propose_refund")
+
+                    # кладем результат в историю и просим модель ответить заново
+                    messages.append({
+                        "role": "tool",
+                        "content": json.dumps(forced, ensure_ascii=False, default=str),
+                        "name": "propose_refund"})
+
+                    messages.append({
+                        "role": "user",
+                        "content": "Заявка на возврат создана. Сформулируй ответ пользователю с подтверждением."})
+
+                    # повторный запрос к модели
+                    retry = chat_with_llm(messages, tools=TOOLS_SCHEMA)
+                    retry_msg = {
+                        "role": "assistant",
+                        "content": retry.get("content", "")}
+                    messages.append(retry_msg)
+                    answer = retry.get("content", answer)
+
                 print(f"[Агент]: {answer}")
                 tracer.final(answer, 0)
                 return answer, called_tools
@@ -101,7 +136,11 @@ def run_agent(user_message, max_steps=5, run_id=None):
                         function_args = {}
 
                 print(f"  [Вызов инструмента]: {function_name}")
+
                 called_tools.append(function_name)
+                if function_name == "get_order_status":
+                    last_order_info = function_args
+
                 print(f"  [Аргументы]: {function_args}")
 
                 t_tool = time.time()

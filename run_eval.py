@@ -48,6 +48,11 @@ def main():
     conn.executescript(open('data/shop.sql', encoding='utf-8').read())
     conn.commit()
     conn.close()
+
+    # пересоздаем таблицу pending_refunds после сброса
+    from tools import _ensure_pending_table
+    _ensure_pending_table()
+
     print("База данных сброшена.")
 
     # загружаем кейсы

@@ -10,7 +10,7 @@
     },
     {
       "id": "case_03",
-      "success_rate": 0.0
+      "success_rate": 1.0
     },
     {
       "id": "case_04",
@@ -26,7 +26,7 @@
     },
     {
       "id": "case_07",
-      "success_rate": 0.0
+      "success_rate": 1.0
     },
     {
       "id": "case_08",
@@ -97,5 +97,5 @@
       "success_rate": 1.0
     }
   ],
-  "total_success_rate": 0.9166666666666666
+  "total_success_rate": 1.0
 }
