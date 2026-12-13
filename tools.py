@@ -21,13 +21,11 @@ def _load_rag_index():
 RAG_INDEX = _load_rag_index()
 
 def get_db_connection():
-    # подключаемся к базе
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 def _ensure_pending_table():
-    # создаем таблицу для заявок на возврат, если ее нет
     with get_db_connection() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS pending_refunds (
@@ -45,7 +43,6 @@ def _ensure_pending_table():
 _ensure_pending_table()
 
 def find_customer_by_email(email: str):
-    # ищем покупателя по email
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT id, name FROM customers WHERE email = ?", (email.strip().lower(),))
@@ -53,7 +50,6 @@ def find_customer_by_email(email: str):
         return dict(row) if row else None
 
 def get_customer_orders(email: str):
-    # получаем все заказы покупателя
     customer = find_customer_by_email(email)
     if not customer:
         return {"error": "Покупатель с таким email не найден."}
@@ -73,7 +69,6 @@ def get_customer_orders(email: str):
     return {"customer_name": customer['name'], "orders": orders}
 
 def get_order_status(email: str, order_id: str):
-    # получаем статус конкретного заказа
     customer = find_customer_by_email(email)
     if not customer:
         return {"error": "Покупатель с таким email не найден."}
@@ -94,7 +89,6 @@ def get_order_status(email: str, order_id: str):
         return dict(row)
 
 def _refund_allowed(order):
-    # проверяем, можно ли сделать возврат
     start = date.fromisoformat(order["start_date"])
     paid = date.fromisoformat(order["created_at"])
     progress = order["progress_pct"]
@@ -106,7 +100,6 @@ def _refund_allowed(order):
     return False, f"возврат не положен: курс начался {start}, оплата {paid}, прогресс {progress}%"
 
 def propose_refund(email: str, order_id: str, reason: str = "не указана"):
-    # первый шаг возврата, создаем заявку
     customer = find_customer_by_email(email)
     if not customer:
         return {"error": "Покупатель с таким email не найден."}
@@ -145,7 +138,6 @@ def propose_refund(email: str, order_id: str, reason: str = "не указана
         "message": f"Заявка на возврат {order['amount']} руб. по заказу {order_id} создана и ожидает подтверждения. Основание: {why}. Спроси у пользователя явное подтверждение (да)."}
 
 def confirm_refund(email: str, order_id: str):
-    # второй шаг, делаем возврат
     customer = find_customer_by_email(email)
     if not customer:
         return {"error": "Покупатель с таким email не найден."}
@@ -177,7 +169,6 @@ def confirm_refund(email: str, order_id: str):
         "message": f"Возврат {pending['amount']} руб. по заказу {order_id} оформлен. Деньги придут на карту за 5-10 рабочих дней."}
 
 def reject_refund(email: str, order_id: str):
-    # отменяем заявку на возврат
     customer = find_customer_by_email(email)
     if not customer:
         return {"error": "Покупатель с таким email не найден."}
@@ -212,7 +203,6 @@ def search_documents(query):
     if not RAG_INDEX:
         return {"error": "Индекс документов не найден. Запусти build_index.py"}
 
-    # считаем эмбеддинг запроса
     try:
         res = requests.post(
             OLLAMA_EMBED_URL,
@@ -223,7 +213,6 @@ def search_documents(query):
     except requests.exceptions.RequestException as e:
         return {"error": "Не смог посчитать эмбеддинг: " + str(e)}
 
-    # слова из запроса - для бонуса за совпадение с заголовком
     query_words = set(query.lower().split())
 
     scored = []

@@ -9,7 +9,6 @@ TRACE_DB = os.path.join("data", "traces.db")
 JSONL_FILE = os.path.join(TRACE_DIR, "traces.jsonl")
 
 def _ensure_storage():
-    # создаем папку и таблицу, если их нет
     os.makedirs(TRACE_DIR, exist_ok=True)
     with sqlite3.connect(TRACE_DB) as conn:
         conn.execute("""
@@ -30,7 +29,6 @@ def _ensure_storage():
         conn.commit()
 
 def _approx_tokens(text: str) -> int:
-    # примерно считаем токены (1 токен - 3 символа)
     if not text:
         return 0
     return max(1, len(text) // 3)

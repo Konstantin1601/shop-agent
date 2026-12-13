@@ -5,7 +5,6 @@ import json
 DB = "data/traces.db"
 
 def main(limit_runs=5):
-    # достаем последние прогоны
     with sqlite3.connect(DB) as conn:
         conn.row_factory = sqlite3.Row
         runs = conn.execute("""
@@ -20,7 +19,6 @@ def main(limit_runs=5):
             print(f"run_id: {r['run_id']}")
             print(f"  событий: {r['events']}, токенов: in={r['in_tok']} out={r['out_tok']}, суммарно {r['total_ms']} ms")
             
-            # берем шаги этого прогона
             steps = conn.execute("""
                 SELECT step, event, tool_name, tool_args, tool_result, duration_ms
                 FROM traces WHERE run_id = ? ORDER BY id

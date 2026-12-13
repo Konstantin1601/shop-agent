@@ -4,7 +4,6 @@ OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL_NAME = "qwen2.5:7b"
 
 def chat_with_llm(messages, tools=None):
-    # отправляем запрос в ollama и возвращаем ответ
     data = {
         "model": MODEL_NAME,
         "messages": messages,
@@ -13,7 +12,6 @@ def chat_with_llm(messages, tools=None):
             "temperature": 0.0,
             "num_ctx": 8192}}
     
-    # если есть инструменты, добавляем их в запрос
     if tools:
         data["tools"] = tools
 

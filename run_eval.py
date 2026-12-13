@@ -11,13 +11,11 @@ CASES_FILE = "eval_cases.jsonl"
 RUNS_PER_CASE = 3
 
 def check_success(response_text, expected_keywords):
-    # если ответа нет, значит ошибка
     if not response_text:
         return False
     if "Ошибка" in response_text:
         return False
         
-    # если ключевых слов нет, значит все ок
     if not expected_keywords:
         return True
         
@@ -30,14 +28,11 @@ def check_success(response_text, expected_keywords):
     return False
 
 def check_tool(expected_tool, called_tools):
-    # если инструмент не задан - не проверяем
     if not expected_tool:
         return True
-    # если задан - должен быть среди вызванных
     return expected_tool in called_tools
 
 def main():
-    # сбрасываем базу
     db_path = 'data/shop.db'
     conn = sqlite3.connect(db_path, timeout=30)
     cur = conn.cursor()
@@ -50,7 +45,6 @@ def main():
     conn.commit()
     conn.close()
 
-    # пересоздаем таблицу pending_refunds после сброса
     from tools import _ensure_pending_table
     _ensure_pending_table()
 
@@ -72,7 +66,6 @@ def main():
     for case in cases:
         case_id = case["id"]
         
-        # фильтр по id из аргументов командной строки
         if len(sys.argv) > 1 and case_id not in sys.argv[1:]:
             continue
 
@@ -110,6 +103,10 @@ def main():
             "id": case_id,
             "success_rate": case_successes / RUNS_PER_CASE})
 
+    if total_runs == 0:
+        print("Нет кейсов для прогона (проверьте id в аргументах).")
+        return
+
     print("\n" + "="*40)
     print("ИТОГОВЫЙ РЕЗУЛЬТАТ:")
     print(f"Всего прогонов: {total_runs}")
@@ -117,9 +114,12 @@ def main():
     print(f"Общая доля успеха: {successful_runs / total_runs * 100:.1f}%")
     print("="*40)
     
-    with open("eval_results.json", "w", encoding="utf-8") as f:
-        json.dump({"results": results, "total_success_rate": successful_runs / total_runs}, f, ensure_ascii=False, indent=2)
-    print("Результаты сохранены в eval_results.json")
+    if len(sys.argv) == 1:
+        with open("eval_results.json", "w", encoding="utf-8") as f:
+            json.dump({"results": results, "total_success_rate": successful_runs / total_runs}, f, ensure_ascii=False, indent=2)
+        print("Результаты сохранены в eval_results.json")
+    else:
+        print("Запущен фильтр по id - eval_results.json не перезаписан")
 
 if __name__ == "__main__":
     main()
